@@ -100,26 +100,57 @@
 
   <script type="application/ld+json">
 {
- "@context": "http://schema.org",
- "@type": "Person",
- "name": "{{ site.title }}",
- "url": "{{ site.url }}",
- "sameAs": [
-   "https://www.facebook.com/profile.php?id=100010201817907",
-   "https://www.instagram.com/nohdk777/"
- ]
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": {{ site.title | jsonify }},
+  "url": {{ site.url | jsonify }},
+  "logo": {{ site.thumbnail | absolute_url | jsonify }},
+  "sameAs": [
+    "https://www.facebook.com/profile.php?id=100010201817907",
+    "https://www.instagram.com/nohdk777/"
+  ]
 }
 </script>
-
-  {% if page.feature %}
+  {% if page.url == "/" %}
   <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "NewsArticle",
-      "headline": "{{ page.title }}",
-      "image": ["{{ site.github.url }}{{ page.feature }}"],
-      "datePublished": "{{ page.date }}",
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ site.title | jsonify }},
+  "url": {{ site.url | jsonify }},
+  "description": {{ site.description | jsonify }},
+  "inLanguage": "ko-KR"
+}
+</script>
+  {% endif %}
+
+  {% if page.layout == "post" %}
+  {% if page.feature and page.feature != "" %}{% assign ld_image = page.feature %}{% else %}{% assign ld_image = site.thumbnail %}{% endif %}
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ page.title | jsonify }},
+  "description": {{ seo_description | jsonify }},
+  "image": [{{ ld_image | uri_escape | absolute_url | jsonify }}],
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+  "author": {
+    "@type": "Person",
+    "name": {{ page.author | default: site.author | jsonify }},
+    "url": {{ site.url | jsonify }}
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ site.title | jsonify }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ site.thumbnail | absolute_url | jsonify }}
     }
+  },
+  "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
+  "inLanguage": "ko-KR"
+}
 </script>
   {% endif %}
   <meta name="naver-site-verification" content="ed082daa43a14c82aee4a09fe1e809f053bb5b9e" />
